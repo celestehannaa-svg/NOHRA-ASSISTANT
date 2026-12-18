@@ -51,7 +51,9 @@ def extract_fish_name(raw):
     raw=up
     for b in ["NOHRA","BERNARD","BROUMANA","ANTELIAS","ADMA","BAABDA","SAMAK","SE3ER","UNIT","INV","INVOICE","$","KILO","KG","LBP","L.L","ZEDLE","GHAYER","L8I","SHELLE","SHIL","REMOVE","UPDATE","FOR"]:
         raw=raw.replace(b,"")
+    raw=raw.replace("MES2AR","MES@@AR").replace("BRA2","BRA@@")
     raw=" ".join(re.sub(r"\$?\d+(\.\d+)?","",raw).split()).strip()
+    raw=raw.replace("MES@@AR","MES2AR").replace("BRA@@","BRA2")
     if len(raw.split())>3:
         raw="BRA BALADE" if "BALADE" in raw else "LOQ SAKHRI" if "SAKHRI" in raw else "GHAZIL BALADI" if "BALADI" in raw else " ".join(raw.split()[:3])
     if raw.upper() in EXACT_LOCK: raw=EXACT_LOCK[raw.upper()]
@@ -68,9 +70,9 @@ def get_week_from_date(d):
 
 def parse_any_date(text):
     low=text.lower()
-    m=re.search(r"(\d{1,2})\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)",low)
+    m=re.search(r"\b(\d{1,2})\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\b",low)
     if m and 1<=int(m.group(1))<=31: return f"{m.group(1).zfill(2)} {m.group(2).capitalize()}"
-    m2=re.search(r"(\d{1,2})[\/\:\-\.\s]+(\d{1,2})(?:\s*(?:2026|26))?",low)
+    m2=re.search(r"\b(\d{1,2})[/-](\d{1,2})(?:[/-](?:2026|26))?\b",low)
     if m2:
         months=["","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]; mm=int(m2.group(2))
         if 1<=mm<=12 and 1<=int(m2.group(1))<=31: return f"{m2.group(1).zfill(2)} {months[mm]}"
@@ -158,8 +160,9 @@ def parse_msg_regex(text):
         for orig in sec_text.split("\n"):
             orig=orig.strip()
             if not orig: continue
-            nd=parse_any_date(orig)
-            if nd: cur_date=nd; cur_week=get_week_from_date(cur_date)
+            if re.search(r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\b",orig,flags=re.I):
+                nd=parse_any_date(orig)
+                if nd: cur_date=nd; cur_week=get_week_from_date(cur_date)
             matches=list(re.finditer(r"(\d+(?:\.\d+)?)\s*(?:kilo|kilos|kg|k)\b",orig.lower()))
             last=0
             for idx,mm in enumerate(matches):
