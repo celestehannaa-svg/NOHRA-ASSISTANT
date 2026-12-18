@@ -114,14 +114,14 @@ async def transcribe_voice_fast(mid):
         with tempfile.NamedTemporaryFile(suffix=".ogg",delete=False) as f: f.write(content); p=f.name
         async with httpx.AsyncClient(timeout=30) as c:
             with open(p,"rb") as af:
-                r=await c.post("https://api.openai.com/v1/audio/transcriptions",headers={"Authorization":f"Bearer {env['OPENAI_KEY']}"},files={"file":(p,af,"audio/ogg")},data={"model":"whisper-1","language":"ar","prompt":"Zedle Antelias La Nohra La Bernard Abyda Malifa Filet Sultan Ajej Aarmout Mes2ar Ghassani Bra2 Faride kilo w 800, se3er price, inv invoice total"})
+                r=await c.post("https://api.openai.com/v1/audio/transcriptions",headers={"Authorization":f"Bearer {env['OPENAI_KEY']}"},files={"file":(p,af,"audio/ogg")},data={"model":"whisper-1","language":"ar","prompt":"Zedle Antelias La Nohra La Bernard Abyda Malifa Filet Sultan Ajej Aarmout Mes2ar Ghassani Bra2 Faride kilo w 800, se3er price, LBP, inv invoice total"})
                 j=r.json()
                 if not j.get("text","").strip(): return None
                 raw=j["text"].strip(); converted=parse_weight_w_grams(to_arabizi_fast(raw))
                 if any("\u0600"<=ch<="\u06FF" for ch in converted):
                     try:
                         async with httpx.AsyncClient(timeout=8) as c2:
-                            r2=await c2.post("https://api.openai.com/v1/chat/completions",headers={"Authorization":f"Bearer {env['OPENAI_KEY']}","Content-Type":"application/json"},json={"model":"gpt-4o-mini","messages":[{"role":"system","content":"Lebanese voice to Arabizi only. 4 kilo w 800=4.8kg. La Nohra section until La Bernard. se3er=price, inv=invoice total as-is. Never invent date/price/inv."},{"role":"user","content":raw}],"temperature":0})
+                            r2=await c2.post("https://api.openai.com/v1/chat/completions",headers={"Authorization":f"Bearer {env['OPENAI_KEY']}","Content-Type":"application/json"},json={"model":"gpt-4o-mini","messages":[{"role":"system","content":"Lebanese voice to Arabizi only. 4 kilo w 800=4.8kg. La Nohra section until La Bernard. se3er=price, 600 LBP=price LBP, inv=invoice total as-is. Never invent date/price/inv."},{"role":"user","content":raw}],"temperature":0})
                             return parse_weight_w_grams(r2.json()["choices"][0]["message"]["content"])
                     except: pass
                 return converted
@@ -135,7 +135,7 @@ async def read_image(mid,cap=""):
         if not content: return cap
         b64=base64.b64encode(content).decode()
         async with httpx.AsyncClient(timeout=20) as c:
-            r=await c.post("https://api.openai.com/v1/chat/completions",headers={"Authorization":f"Bearer {env['OPENAI_KEY']}","Content-Type":"application/json"},json={"model":"gpt-4o-mini","messages":[{"role":"system","content":f"Caption:{cap} Date English only"},{"role":"user","content":[{"type":"text","text":f"Caption:{cap}. Count exact rows. Weight /1000. Line total = inv: number as-is. Format English: FISH Xkg price$ inv: total$ Bra2 Ajej Filet Ghassani Mes2ar Abyda Faride"},{"type":"image_url","image_url":{"url":f"data:image/jpeg;base64,{b64}","detail":"high"}}]}],"temperature":0})
+            r=await c.post("https://api.openai.com/v1/chat/completions",headers={"Authorization":f"Bearer {env['OPENAI_KEY']}","Content-Type":"application/json"},json={"model":"gpt-4o-mini","messages":[{"role":"system","content":f"Caption:{cap} Date English only"},{"role":"user","content":[{"type":"text","text":f"Caption:{cap}. Count exact rows. Weight /1000. Price per kilo keep as 600 LBP or 6$. Line total = inv: number as-is. Format English: FISH Xkg 600 LBP inv: total$"},{"type":"image_url","image_url":{"url":f"data:image/jpeg;base64,{b64}","detail":"high"}}]}],"temperature":0})
             j=r.json()
             return f"{cap}\n{j['choices'][0]['message']['content']}" if "choices" in j else cap
     except: return cap
@@ -175,7 +175,7 @@ def parse_msg_regex(text):
                 if im: p_inv=im.group(1)
                 pm=re.search(r"se3er\s*(\d+(?:\.\d+)?)\s*\$",after,flags=re.I)
                 if pm: p_usd=pm.group(1)
-                pm2=re.search(r"se3er\s*(\d+(?:\.\d+)?)\s*(?:alf|lbp|l\.l)",after,flags=re.I)
+                pm2=re.search(r"(?:se3er\s*)?(\d+(?:\.\d+)?)\s*(?:alf|lbp|l\.l)\b",after,flags=re.I)
                 if pm2: p_lbp=strip_price_000(pm2.group(1))
                 if not p_usd and not p_lbp:
                     bm=re.search(r"(\d+(?:\.\d+)?)\s*\$",re.sub(r"(?:inv|invoice|line\s*total)\s*[:=]\s*\d+(?:\.\d+)?\s*\$?","",after,flags=re.I))
@@ -198,7 +198,7 @@ async def parse_msg_smart(text):
     if env["OPENAI_KEY"]:
         try:
             async with httpx.AsyncClient(timeout=12) as c:
-                r=await c.post("https://api.openai.com/v1/chat/completions",headers={"Authorization":f"Bearer {env['OPENAI_KEY']}","Content-Type":"application/json"},json={"model":"gpt-4o-mini","messages":[{"role":"system","content":"Nohra fish parser. Never invent price/inv/date. Fish Retail shi w Fish Invoice shi tene: retail=kg x price (sheet formula), invoice=inv: number AS-IS never calculated. Ajej 50 kilo 5.5$ inv: 325$ = kg50 price_usd5.5 fish_invoice325. Bare amount over 25$ with no inv = fish_invoice. No inv = fish_invoice empty. Nohra:/La Nohra section until Bernard:/La Bernard, ALL fish in section. 4 kilo w 800=4.8kg. 400 alf=400. ONLY JSON {\"date\":\"12 Dec\",\"where\":\"Broumana\",\"items\":[{\"fish\":\"Ajej\",\"kg\":\"50\",\"supplier\":\"Nohra\",\"price_usd\":\"5.5\",\"price_lbp\":\"\",\"fish_invoice\":\"325\"}]}"},{"role":"user","content":text}],"temperature":0})
+                r=await c.post("https://api.openai.com/v1/chat/completions",headers={"Authorization":f"Bearer {env['OPENAI_KEY']}","Content-Type":"application/json"},json={"model":"gpt-4o-mini","messages":[{"role":"system","content":"Nohra fish parser. Never invent price/inv/date. Fish Retail shi w Fish Invoice shi tene: retail=kg x price, invoice=inv AS-IS. Malifa 30 kilo 600 LBP inv: 300$ = kg30 price_lbp600 fish_invoice300. Ajej 100 kilo 6$ inv: 650$ = price_usd6 fish_invoice650. Bare over 25$ no inv = fish_invoice. Nohra section until Bernard, ALL fish. ONLY JSON {\"date\":\"17 Dec\",\"where\":\"Baabda\",\"items\":[{\"fish\":\"Malifa\",\"kg\":\"30\",\"supplier\":\"Nohra\",\"price_usd\":\"\",\"price_lbp\":\"600\",\"fish_invoice\":\"300\"}]}"},{"role":"user","content":text}],"temperature":0})
                 content=r.json()["choices"][0]["message"]["content"].strip().replace("```json","").replace("```","").strip()
                 print("AI PARSE:",content); data=json.loads(content); date=data.get("date","NO_DATE")
                 if date!="NO_DATE":
@@ -269,7 +269,7 @@ async def write_pending(phone):
     except Exception as e: traceback.print_exc(); return f"Error:{e}"
 
 async def handle(text,phone):
-    if not text or len(text.strip())<2: return "Eh ma fehmet, eb3at: Zedle broumana 12 dec Nohra: ajej 50 kilo 5.5$ inv: 325$"
+    if not text or len(text.strip())<2: return "Eh ma fehmet, eb3at: Zedle baabda 17 dec Nohra: Malifa 30 kilo 600 LBP inv: 300$"
     text=parse_weight_w_grams(to_arabizi_fast(text)); low=text.lower(); intent=detect_intent(text)
     print("INTENT:",intent,"TEXT:",low)
     if phone in PENDING and PENDING[phone] and intent not in ["add","yes_confirm","no_confirm"]:
@@ -289,7 +289,7 @@ async def handle(text,phone):
                 return f"Zedle kamen! Total {len(PENDING[phone])}:\n"+"\n".join(fmt_line(p) for p in PENDING[phone])+"\n\nConfirm? YES / NO"
     if intent=="yes_confirm":
         if phone not in PENDING: return "Ma fi pending"
-        if PENDING[phone][0]["date"]=="NO_DATE": return "Shu el DATE? Oul: Date 12 Dec"
+        if PENDING[phone][0]["date"]=="NO_DATE": return "Shu el DATE? Oul: Date 17 Dec"
         return await write_pending(phone)
     if intent=="no_confirm":
         PENDING.pop(phone,None); return "Ok ma zedet, pending cleared!"
@@ -306,13 +306,13 @@ async def handle(text,phone):
             return f"Ma la2et {st}"
         if intent in ["add","update"]:
             PENDING.pop(phone,None); parsed=await parse_msg_smart(text)
-            if not parsed: return "Eh ma fehmet, eb3at: Zedle broumana 12 dec Nohra: ajej 50 kilo 5.5$ inv: 325$"
+            if not parsed: return "Eh ma fehmet, eb3at: Zedle baabda 17 dec Nohra: Malifa 30 kilo 600 LBP inv: 300$"
             PENDING[phone]=parsed
             if parsed[0]["date"]=="NO_DATE":
-                return "Eh fehmet el samak:\n"+"\n".join(fmt_line(p,False) for p in parsed)+"\n\nBas shu el DATE? Oul: Date 12 Dec"
+                return "Eh fehmet el samak:\n"+"\n".join(fmt_line(p,False) for p in parsed)+"\n\nBas shu el DATE? Oul: Date 17 Dec"
             return f"Rah zid hek - {len(parsed)} samke:\n"+"\n".join(fmt_line(p) for p in parsed)+"\n\nConfirm? YES / NO"
     except Exception as e: traceback.print_exc(); return f"Error:{e}"
-    return "Eh ma fehmet, eb3at: Zedle broumana 12 dec Nohra: ajej 50 kilo 5.5$ inv: 325$"
+    return "Eh ma fehmet, eb3at: Zedle baabda 17 dec Nohra: Malifa 30 kilo 600 LBP inv: 300$"
 
 app=FastAPI()
 @app.get("/")
