@@ -16,7 +16,7 @@ def get_env():
     if gc.startswith("'") and gc.endswith("'"): gc=gc[1:-1]
     return {"WHATSAPP_TOKEN":os.getenv("WHATSAPP_TOKEN",""),"PHONE_ID":os.getenv("WHATSAPP_PHONE_NUMBER_ID","1349671541570540"),"OPENAI_KEY":os.getenv("OPENAI_API_KEY",""),"GOOGLE_CREDS":gc}
 
-FISH_MAP={"عزتلي":"Azatli","غساني":"Ghassani","غزال":"Ghazal","فيران":"Firan","بزري":"Bezri","فيلي":"Filet","فيله":"Filet","فيليه":"Filet","أصفر":"Asfar","اصفر":"Asfar","مليفة":"Malifa","جربيدي":"Jarbide","برا":"Bra2","براق":"Bra2","برا بلادي":"Bra2 Balade","قريدس":"Jrawe","جراوي":"Jrawe","سلطان":"Sultan","غبوس":"Ghobbos","سارغوس":"Sarghous","ابيض":"Abyad","ابيضا":"Abyda","ابيدا":"Abyda","ارموط":"Aarmout","لوء صخري":"Loq Sakhri","لو صخري":"Loq Sakhri","عجيج":"Ajej","عجاج":"Ajej","اجيج":"Ajej","اجاج":"Ajej","جدلا":"Jadla","جادلا":"Jadla","غزال بلدي":"Ghazil Baladi","مسقار":"Mes2ar","مسار":"Mes2ar","مسكار":"Mes2ar"}
+FISH_MAP={"عزتلي":"Azatli","غساني":"Ghassani","غزال":"Ghazal","فيران":"Firan","بزري":"Bezri","فيلي":"Filet","فيله":"Filet","فيليه":"Filet","أصفر":"Asfar","اصفر":"Asfar","مليفة":"Malifa","جربيدي":"Jarbide","برا":"Bra2","براق":"Bra2","برا بلادي":"Bra2 Balade","قريدس":"Jrawe","جراوي":"Jrawe","سلطان":"Sultan","غبوس":"Ghobbos","سارغوس":"Sarghous","ابيض":"Abyad","ابيضا":"Abyda","ابيدا":"Abyda","ارموط":"Aarmout","لوء صخري":"Loq Sakhri","لو صخري":"Loq Sakhri","عجيج":"Ajej","عجاج":"Ajej","اجيج":"Ajej","اجاج":"Ajej","جدلا":"Jadla","جادلا":"Jadla","غزال بلدي":"Ghazil Baladi","مسقار":"Mes2ar","مسار":"Mes2ar","مسكار":"Mes2ar","فريدة":"Faride"}
 ARABIC_NUMS={"٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9","۰":"0","۱":"1","۲":"2","۳":"3","۴":"4","۵":"5","۶":"6","۷":"7","۸":"8","۹":"9"}
 ARABIC_MONTHS={"اكتوبر":"Oct","أكتوبر":"Oct","تشرين":"Oct","نوفمبر":"Nov","تشرين الثاني":"Nov","ديسمبر":"Dec","كانون الاول":"Dec","يناير":"Jan","كانون الثاني":"Jan","سبتمبر":"Sep","ايلول":"Sep","اغسطس":"Aug","يوليو":"Jul","تموز":"Jul","يونيو":"Jun","مايو":"May","ابريل":"Apr","مارس":"Mar","فبراير":"Feb"}
 EXACT_LOCK={"BRA":"BRA2","BRA2":"BRA2","BRA2 BALADE":"BRA BALADE","AJAJ":"AJEJ","AJEJ":"AJEJ","FILY":"FILET","FILET":"FILET","MESKAR":"MES2AR","MES2AR":"MES2AR","LABERNAR":"GHASSANI","GHASSANI":"GHASSANI","ABYDA":"ABYDA","ABYAD":"ABYAD"}
@@ -89,7 +89,7 @@ def detect_intent(t):
     if any(w in s for w in ["l8i","shelle","shil","remove","l8e"]): return "delete"
     if any(w in s for w in ["ghayerle","ghayer","update"]): return "update"
     if re.search(r"\d+(?:\.\d+)?\s*(?:kilo|kg|k)\b",s): return "add"
-    if any(w in s for w in ["asfar","malifa","sarghous","jrawe","abyad","abyda","aarmout","ghobbos","bezri","bra2","mwasta","sultan","azatli","ghassani","ghazal","firan","filet","ajej","jadla","mes2ar"]): return "add"
+    if any(w in s for w in ["asfar","malifa","sarghous","jrawe","abyad","abyda","aarmout","ghobbos","bezri","bra2","mwasta","sultan","azatli","ghassani","ghazal","firan","filet","ajej","jadla","mes2ar","faride"]): return "add"
     if any(w in s for w in ["date","where","not","mesh","ghayer"]): return "correction"
     return "general"
 
@@ -112,7 +112,7 @@ async def transcribe_voice_fast(mid):
         with tempfile.NamedTemporaryFile(suffix=".ogg",delete=False) as f: f.write(content); p=f.name
         async with httpx.AsyncClient(timeout=30) as c:
             with open(p,"rb") as af:
-                r=await c.post("https://api.openai.com/v1/audio/transcriptions",headers={"Authorization":f"Bearer {env['OPENAI_KEY']}"},files={"file":(p,af,"audio/ogg")},data={"model":"whisper-1","language":"ar","prompt":"Zedle Antelias La Nohra La Bernard Abyda Malifa Filet Sultan Ajej Aarmout Mes2ar Ghassani Bra2 kilo w 800, se3er price, inv invoice total"})
+                r=await c.post("https://api.openai.com/v1/audio/transcriptions",headers={"Authorization":f"Bearer {env['OPENAI_KEY']}"},files={"file":(p,af,"audio/ogg")},data={"model":"whisper-1","language":"ar","prompt":"Zedle Antelias La Nohra La Bernard Abyda Malifa Filet Sultan Ajej Aarmout Mes2ar Ghassani Bra2 Faride kilo w 800, se3er price, inv invoice total"})
                 j=r.json()
                 if not j.get("text","").strip(): return None
                 raw=j["text"].strip(); converted=parse_weight_w_grams(to_arabizi_fast(raw))
@@ -133,7 +133,7 @@ async def read_image(mid,cap=""):
         if not content: return cap
         b64=base64.b64encode(content).decode()
         async with httpx.AsyncClient(timeout=20) as c:
-            r=await c.post("https://api.openai.com/v1/chat/completions",headers={"Authorization":f"Bearer {env['OPENAI_KEY']}","Content-Type":"application/json"},json={"model":"gpt-4o-mini","messages":[{"role":"system","content":f"Caption:{cap} Date English only"},{"role":"user","content":[{"type":"text","text":f"Caption:{cap}. Count exact rows. Weight=وزن/1000. Line total = inv: number as-is. Format: FISH Xkg price$ inv: total$"}],"temperature":0}] if False else [{"role":"system","content":f"Caption:{cap} Date English only"},{"role":"user","content":[{"type":"text","text":f"Caption:{cap}. Count exact rows. Weight /1000. Line total = inv: number as-is. Format English: FISH Xkg price$ inv: total$ Bra2 Ajej Filet Ghassani Mes2ar Abyda"},{"type":"image_url","image_url":{"url":f"data:image/jpeg;base64,{b64}","detail":"high"}}]}],"temperature":0})
+            r=await c.post("https://api.openai.com/v1/chat/completions",headers={"Authorization":f"Bearer {env['OPENAI_KEY']}","Content-Type":"application/json"},json={"model":"gpt-4o-mini","messages":[{"role":"system","content":f"Caption:{cap} Date English only"},{"role":"user","content":[{"type":"text","text":f"Caption:{cap}. Count exact rows. Weight /1000. Line total = inv: number as-is. Format English: FISH Xkg price$ inv: total$ Bra2 Ajej Filet Ghassani Mes2ar Abyda Faride"},{"type":"image_url","image_url":{"url":f"data:image/jpeg;base64,{b64}","detail":"high"}}]}],"temperature":0})
             j=r.json()
             return f"{cap}\n{j['choices'][0]['message']['content']}" if "choices" in j else cap
     except: return cap
@@ -176,7 +176,9 @@ def parse_msg_regex(text):
                 if pm2: p_lbp=strip_price_000(pm2.group(1))
                 if not p_usd and not p_lbp:
                     bm=re.search(r"(\d+(?:\.\d+)?)\s*\$",re.sub(r"(?:inv|invoice|line\s*total)\s*[:=]\s*\d+(?:\.\d+)?\s*\$?","",after,flags=re.I))
-                    if bm: p_usd=bm.group(1)
+                    if bm:
+                        if float(bm.group(1))>25 and not p_inv: p_inv=bm.group(1)
+                        else: p_usd=bm.group(1)
                 if len(fish_clean)>=2:
                     parsed.append({"fish":fish_clean,"kg":mm.group(1),"supplier":for_map.get(fish_clean.upper(),sec_sup),"where":cur_where,"date":cur_date,"week":cur_week,"price_usd":p_usd,"price_lbp":p_lbp,"fish_invoice":p_inv})
                 last=mm.end()
@@ -186,10 +188,14 @@ def parse_msg(text): return parse_msg_regex(text)
 
 async def parse_msg_smart(text):
     env=get_env(); text=parse_weight_w_grams(text)
+    regex_parsed=parse_msg_regex(text)
+    kilo_count=len(re.findall(r"\d+(?:\.\d+)?\s*(?:kilo|kilos|kg|k)\b",text,flags=re.I))
+    if regex_parsed and len(regex_parsed)>=kilo_count:
+        return regex_parsed
     if env["OPENAI_KEY"]:
         try:
             async with httpx.AsyncClient(timeout=12) as c:
-                r=await c.post("https://api.openai.com/v1/chat/completions",headers={"Authorization":f"Bearer {env['OPENAI_KEY']}","Content-Type":"application/json"},json={"model":"gpt-4o-mini","messages":[{"role":"system","content":"Nohra fish parser. Never invent price/inv/date. No se3er and no bare 5.5$ = price empty. Fish Retail shi w Fish Invoice shi tene: retail=kg x price (sheet formula), invoice=inv: number AS-IS never calculated. Ajej 100 kilo 5.5$ inv: 600$ = kg100 price_usd5.5 fish_invoice600. No inv = fish_invoice empty. Nohra:/La Nohra section until Bernard:/La Bernard. 4 kilo w 800=4.8kg. 400 alf=400. Fish exact Abyda Malifa Filet Sultan Ajej Aarmout Mes2ar Ghassani Bra2. ONLY JSON {\"date\":\"12 Dec\",\"where\":\"Antelias\",\"items\":[{\"fish\":\"Ajej\",\"kg\":\"100\",\"supplier\":\"Nohra\",\"price_usd\":\"5.5\",\"price_lbp\":\"\",\"fish_invoice\":\"600\"}]}"},{"role":"user","content":text}],"temperature":0})
+                r=await c.post("https://api.openai.com/v1/chat/completions",headers={"Authorization":f"Bearer {env['OPENAI_KEY']}","Content-Type":"application/json"},json={"model":"gpt-4o-mini","messages":[{"role":"system","content":"Nohra fish parser. Never invent price/inv/date. Fish Retail shi w Fish Invoice shi tene: retail=kg x price (sheet formula), invoice=inv: number AS-IS never calculated. Ajej 50 kilo 5.5$ inv: 325$ = kg50 price_usd5.5 fish_invoice325. Bare amount over 25$ with no inv = fish_invoice. No inv = fish_invoice empty. Nohra:/La Nohra section until Bernard:/La Bernard, ALL fish in section. 4 kilo w 800=4.8kg. 400 alf=400. ONLY JSON {\"date\":\"12 Dec\",\"where\":\"Broumana\",\"items\":[{\"fish\":\"Ajej\",\"kg\":\"50\",\"supplier\":\"Nohra\",\"price_usd\":\"5.5\",\"price_lbp\":\"\",\"fish_invoice\":\"325\"}]}"},{"role":"user","content":text}],"temperature":0})
                 content=r.json()["choices"][0]["message"]["content"].strip().replace("```json","").replace("```","").strip()
                 print("AI PARSE:",content); data=json.loads(content); date=data.get("date","NO_DATE")
                 if date!="NO_DATE":
@@ -197,10 +203,10 @@ async def parse_msg_smart(text):
                     if dm: date=f"{dm.group(1).zfill(2)} {dm.group(2).capitalize()[:3]}"
                     week=get_week_from_date(date)
                 else: week=""
-                parsed=[{"fish":it["fish"],"kg":str(it["kg"]),"supplier":it.get("supplier","Bernard"),"where":data.get("where","Antelias"),"date":date,"week":week,"price_usd":str(it.get("price_usd","") or ""),"price_lbp":strip_price_000(it.get("price_lbp","")) if it.get("price_lbp") else "","fish_invoice":str(it.get("fish_invoice","") or "")} for it in data.get("items",[])]
-                if parsed: return parsed
+                parsed=[{"fish":str(it["fish"]),"kg":str(it["kg"]),"supplier":it.get("supplier","Bernard"),"where":data.get("where","Antelias"),"date":date,"week":week,"price_usd":str(it.get("price_usd","") or ""),"price_lbp":strip_price_000(it.get("price_lbp","")) if it.get("price_lbp") else "","fish_invoice":str(it.get("fish_invoice","") or "")} for it in data.get("items",[])]
+                if len(parsed)>len(regex_parsed): return parsed
         except Exception as e: print("AI parse fail",e)
-    return parse_msg_regex(text)
+    return regex_parsed
 
 def fmt_line(p,with_date=True):
     pt=f" se3er {p['price_usd']}$" if p.get("price_usd") else f" se3er {p['price_lbp']} LBP" if p.get("price_lbp") else ""
@@ -212,21 +218,21 @@ async def write_pending(phone):
     plist=PENDING[phone]
     try:
         ws,_=await get_ws(); vals=ws.get_all_values(); forms=ws.get(f"A1:M{len(vals)}",value_render_option="FORMULA")
-        last=next((i+1 for i in range(len(vals)-1,-1,-1) if len(vals[i])>5 and (vals[i][5].strip() or (len(vals[i])>6 and vals[i][6].strip()))),1)
+        last=next((i+1 for i in range(len(vals)-1,-1,-1) if len(vals[i])>5 and (str(vals[i][5]).strip() or (len(vals[i])>6 and str(vals[i][6]).strip()))),1)
         try: last_f=ws.get(f"A{last}:M{last}",value_render_option="FORMULA")[0]
         except: last_f=[""]*13
         while len(last_f)<13: last_f.append("")
         def sc(f,nr): return str(f).replace(str(last),str(nr)) if f and "=" in str(f) else ""
         last_g=last_p=""; last_g_r=last_p_r=0
         for i in range(len(forms)-1,-1,-1):
-            if len(forms[i])>3 and "SUM" in forms[i][3].upper() and not last_g: last_g,last_g_r=forms[i][3],i+1
-            if len(forms[i])>4 and "SUM" in forms[i][4].upper() and not last_p: last_p,last_p_r=forms[i][4],i+1
-        existing={(r[1].strip(),r[2].strip().lower()) for r in vals if len(r)>2 and r[1].strip() and r[2].strip()}
+            if len(forms[i])>3 and "SUM" in str(forms[i][3]).upper() and not last_g: last_g,last_g_r=str(forms[i][3]),i+1
+            if len(forms[i])>4 and "SUM" in str(forms[i][4]).upper() and not last_p: last_p,last_p_r=str(forms[i][4]),i+1
+        existing={(str(r[1]).strip(),str(r[2]).strip().lower()) for r in vals if len(r)>2 and str(r[1]).strip() and str(r[2]).strip()}
         added=updated=0; prev=""; seen=set()
         for it in sorted(plist,key=lambda x:(x["date"],x["where"])):
             if prev and it["date"]!=prev: ws.append_row([""]*13,value_input_option="USER_ENTERED")
             prev=it["date"]; key=(it["date"],it["where"].lower()); is_first=key not in seen
-            fidx=next((i+1 for i,row in enumerate(ws.get_all_values()) if len(row)>6 and row[1].strip()==it["date"] and row[2].strip().lower()==it["where"].lower() and row[5].strip().lower()==it["supplier"].lower() and row[6].strip().upper()==it["fish"].upper()),-1)
+            fidx=next((i+1 for i,row in enumerate(ws.get_all_values()) if len(row)>6 and str(row[1]).strip()==it["date"] and str(row[2]).strip().lower()==it["where"].lower() and str(row[5]).strip().lower()==it["supplier"].lower() and str(row[6]).strip().upper()==str(it["fish"]).upper()),-1)
             if fidx!=-1:
                 ws.update(f"J{fidx}",[[it["kg"]]],value_input_option="USER_ENTERED")
                 if it.get("price_usd"):
@@ -237,9 +243,9 @@ async def write_pending(phone):
                 cf=ws.get(f"K{fidx}:M{fidx}",value_render_option="FORMULA")
                 if cf and cf[0]:
                     while len(cf[0])<3: cf[0].append("")
-                    if not cf[0][0]: ws.update(f"K{fidx}",[[sc(last_f[10],fidx)]],value_input_option="USER_ENTERED")
-                    if not cf[0][1] and not it.get("fish_invoice"): ws.update(f"L{fidx}",[[sc(last_f[11],fidx)]],value_input_option="USER_ENTERED")
-                    if not cf[0][2]: ws.update(f"M{fidx}",[[sc(last_f[12],fidx)]],value_input_option="USER_ENTERED")
+                    if not str(cf[0][0]).strip(): ws.update(f"K{fidx}",[[sc(last_f[10],fidx)]],value_input_option="USER_ENTERED")
+                    if not str(cf[0][1]).strip() and not it.get("fish_invoice"): ws.update(f"L{fidx}",[[sc(last_f[11],fidx)]],value_input_option="USER_ENTERED")
+                    if not str(cf[0][2]).strip(): ws.update(f"M{fidx}",[[sc(last_f[12],fidx)]],value_input_option="USER_ENTERED")
                 updated+=1
             else:
                 nr=len(ws.get_all_values())+1; row=[""]*13
@@ -260,10 +266,10 @@ async def write_pending(phone):
     except Exception as e: traceback.print_exc(); return f"Error:{e}"
 
 async def handle(text,phone):
-    if not text or len(text.strip())<2: return "Eh ma fehmet, eb3at: Zedle Antelias 12 Dec Nohra: Ajej 100 kilo 5.5$ inv: 600$"
+    if not text or len(text.strip())<2: return "Eh ma fehmet, eb3at: Zedle broumana 12 dec Nohra: ajej 50 kilo 5.5$ inv: 325$"
     text=parse_weight_w_grams(to_arabizi_fast(text)); low=text.lower(); intent=detect_intent(text)
     print("INTENT:",intent,"TEXT:",low)
-    if phone in PENDING and PENDING[phone]:
+    if phone in PENDING and PENDING[phone] and intent not in ["add","yes_confirm","no_confirm"]:
         dates=re.findall(r"(\d{1,2})\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)",low)
         if dates and any(w in low for w in ["date","not","mesh","ghayer"]):
             nd=f"{dates[0][0].zfill(2)} {dates[0][1].capitalize()}"
@@ -279,7 +285,7 @@ async def handle(text,phone):
                 PENDING[phone].extend(extra)
                 return f"Zedle kamen! Total {len(PENDING[phone])}:\n"+"\n".join(fmt_line(p) for p in PENDING[phone])+"\n\nConfirm? YES / NO"
     if intent=="yes_confirm":
-        if phone not in PENDING: return "Ma fi pending, eb3at: Zedle Antelias 12 Dec Nohra: Ajej 100 kilo 5.5$ inv: 600$"
+        if phone not in PENDING: return "Ma fi pending"
         if PENDING[phone][0]["date"]=="NO_DATE": return "Shu el DATE? Oul: Date 12 Dec"
         return await write_pending(phone)
     if intent=="no_confirm":
@@ -293,17 +299,17 @@ async def handle(text,phone):
             if not parts: return "Eb3at: L8i sultan"
             st=parts[0].upper()
             for i in range(len(vals)-1,0,-1):
-                if len(vals[i])>6 and st in vals[i][6].upper(): ws.delete_rows(i+1); return f"Chilt {st} row {i+1}!"
+                if len(vals[i])>6 and st in str(vals[i][6]).upper(): ws.delete_rows(i+1); return f"Chilt {st} row {i+1}!"
             return f"Ma la2et {st}"
         if intent in ["add","update"]:
             PENDING.pop(phone,None); parsed=await parse_msg_smart(text)
-            if not parsed: return "Eh ma fehmet, eb3at: Zedle Antelias 12 Dec Nohra: Ajej 100 kilo 5.5$ inv: 600$"
+            if not parsed: return "Eh ma fehmet, eb3at: Zedle broumana 12 dec Nohra: ajej 50 kilo 5.5$ inv: 325$"
             PENDING[phone]=parsed
             if parsed[0]["date"]=="NO_DATE":
                 return "Eh fehmet el samak:\n"+"\n".join(fmt_line(p,False) for p in parsed)+"\n\nBas shu el DATE? Oul: Date 12 Dec"
             return f"Rah zid hek - {len(parsed)} samke:\n"+"\n".join(fmt_line(p) for p in parsed)+"\n\nConfirm? YES / NO"
     except Exception as e: traceback.print_exc(); return f"Error:{e}"
-    return "Eh ma fehmet, eb3at: Zedle Antelias 12 Dec Nohra: Ajej 100 kilo 5.5$ inv: 600$"
+    return "Eh ma fehmet, eb3at: Zedle broumana 12 dec Nohra: ajej 50 kilo 5.5$ inv: 325$"
 
 app=FastAPI()
 @app.get("/")
